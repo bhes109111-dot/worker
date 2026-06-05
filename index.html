@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox 遊戲大廳 - 創作基地</title>
+    <style>
+        :root {
+            --rbx-bg: #191B1D;
+            --rbx-sidebar: #2B2D2F;
+            --rbx-header: #2B2D2F;
+            --rbx-blue: #00A2FF;
+            --rbx-green: #11B67A;
+            --rbx-text: #FFFFFF;
+            --rbx-card: #2B2D2F;
+            --rbx-hover: #3A3C3E;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--rbx-bg);
+            color: var(--rbx-text);
+            overflow: hidden;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* 左側導覽列 */
+        nav {
+            width: 250px;
+            background-color: var(--rbx-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 26px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .logo-square {
+            width: 24px;
+            height: 24px;
+            background-color: var(--rbx-text);
+            transform: rotate(15deg);
+        }
+
+        .nav-item {
+            padding: 14px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s;
+            font-size: 15px;
+            color: #CDCDCD;
+            border-left: 4px solid transparent;
+            font-weight: 600;
+        }
+
+        .nav-item:hover {
+            background-color: var(--rbx-hover);
+            color: #FFFFFF;
+        }
+
+        .nav-item.active {
+            background-color: rgba(0, 162, 255, 0.12);
+            border-left: 4px solid var(--rbx-blue);
+            color: var(--rbx-blue);
+        }
+
+        /* 右側主內容區 */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        header {
+            height: 60px;
+            background-color: var(--rbx-header);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            z-index: 10;
+        }
+
+        .search-bar {
+            background: #191B1D;
+            padding: 8px 16px;
+            border-radius: 6px;
+            width: 350px;
+            color: #858789;
+            font-size: 14px;
+            border: 1px solid #454749;
+        }
+
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .robux-counter {
+            background: rgba(0,0,0,0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 視窗容器 */
+        .content-container {
+            flex: 1;
+            position: relative;
+            background-color: #191B1D;
+        }
+
+        .view-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* 頂部遊戲啟動區 */
+        .game-header {
+            background: var(--rbx-card);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-title {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .play-button {
+            background-color: var(--rbx-green);
+            color: white;
+            border: none;
+            padding: 12px 50px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+            box-shadow: 0 4px 0px #0b8055;
+        }
+
+        .play-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0px #0b8055;
+            filter: brightness(1.05);
+        }
+
+        .play-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px #0b8055;
+        }
+
+        /* 遊戲內嵌頁面 */
+        .game-window {
+            flex: 1;
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            background: #FFFFFF;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            min-height: 500px;
+        }
+
+        /* 首頁資訊看板 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+            padding-bottom: 40px;
+        }
+
+        .experience-card {
+            background-color: var(--rbx-card);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .experience-card:hover {
+            transform: translateY(-6px);
+            background-color: var(--rbx-hover);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .card-thumbnail {
+            width: 100%;
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 55px;
+        }
+
+        .card-info {
+            padding: 15px;
+        }
+
+        .card-name {
+            font-weight: 700;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+
+        .card-stats {
+            font-size: 12px;
+            color: #AAACAE;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-area">
+            <div class="logo-square"></div>
+            <span>ROBLOX</span>
+        </div>
+        <div class="nav-item active" onclick="switchTab('home')">🏠 首頁</div>
+        <div class="nav-item" onclick="switchTab('school')">🏫 碧華印記</div>
+        <div class="nav-item" onclick="switchTab('clock')">☁️ 大耳狗工具箱</div>
+        <div class="nav-item" onclick="switchTab('dice')">🎲 骰子大對決</div>
+        <div class="nav-item" onclick="switchTab('poke')">🃏 寶可夢 3D</div>
+        <div class="nav-item" onclick="switchTab('test')">🔍 知識大挑戰</div>
+        <div class="nav-item" onclick="switchTab('test01')">🧠 奇觀調查局</div>
+        <div class="nav-item" onclick="switchTab('remove')">✨ 神奇消除器</div>
+    </nav>
+
+    <main>
+        <header>
+            <div class="search-bar">搜尋您喜張的體驗...</div>
+            <div class="user-panel">
+                <span class="robux-counter">⏣ 9,999,999</span>
+                <div style="width: 36px; height: 36px; background: #656769; border-radius: 50%; border: 2px solid white;"></div>
+            </div>
+        </header>
+
+        <div class="content-container">
+            
+            <div id="home" class="view-section active">
+                <h1 style="margin-bottom: 8px; font-weight: 800;">歡迎回來，創作者！</h1>
+                <p style="color: #AAACAE; margin-bottom: 30px;">繼續編輯或遊玩你的原創體驗：</p>
+                
+                <div class="dashboard-grid">
+                    <div class="experience-card" onclick="switchTab('school')">
+                        <div class="card-thumbnail" style="background: linear-gradient(135deg, #FF6B6B, #9B5DE5);">🏫</div>
+                        <div class="card-info">
+                            <div class="card-name">碧華印記 - 學校校園誌</div>
+                            <div class="card-stats">👍 98% | 👥 1.2K</div>
+                        </div>
+                    </div>
+                    <div class="experience-card" onclick="switchTab('clock')">
+                        <div class="card-thumbnail" style="background: linear-gradient(135deg, #54a0ff, #00d2d3);">☁️</div>
+                        <div class="card-info">
+                            <div class="card-name">大耳狗療癒工具箱</div>
+                            <div class="card-stats">👍 95% | 👥 840</div>
+                        </div>
+                    </div>
+                    <div class="experience-card" onclick="switchTab('dice')">
+                        <div class="card-thumbnail" style="background: linear-gradient(135deg, #ff9f43, #ee5253);">🎲</div>
+                        <div class="card-info">
+                            <div class="card-name">人機骰子大對決</div>
+                            <div class="card-stats">👍 91% | 👥 2.5K</div>
+                        </div>
+                    </div>
+                    <div class="experience-card" onclick="switchTab('poke')">
+                        <div class="card-thumbnail" style="background: linear-gradient(135deg, #10ac84, #1dd1a1);">🃏</div>
+                        <div class="card-info">
+                            <div class="card-name">寶可夢 3D 卡牌戰場</div>
+                            <div class="card-stats">👍 97% | 👥 4.1K</div>
+                        </div>
+                    </div>
+                    <div class="experience-card" onclick="switchTab('test')">
+                        <div class="card-thumbnail" style="background: linear-gradient(135deg, #5f27cd, #341f97);">🔍</div>
+                        <div class="card-info">
+                            <div class="card-name">歷史地理偵探事務所</div>
+                            <div class="card-stats">👍 89% | 👥 310</div>
+                        </div>
+                    </div>
+                    <div class="experience-card" onclick="switchTab('test01')">
+                        <div class="card-thumbnail" style="background: linear-gradient(135deg, #01a3a4, #00d2d3);">🧠</div>
+                        <div class="card-info">
+                            <div class="card-name">奇觀調查局：大腦突變</div>
+                            <div class="card-stats">👍 93% | 👥 620</div>
+                        </div>
+                    </div>
+                    <div class="experience-card" onclick="switchTab('remove')">
+                        <div class="card-thumbnail" style="background: linear-gradient(135deg, #ff6b81, #ff4757);">✨</div>
+                        <div class="card-info">
+                            <div class="card-name">神奇消除器</div>
+                            <div class="card-stats">👍 96% | 👥 1.8K</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="school" class="view-section">
+                <div class="game-header">
+                    <div>
+                        <div class="game-title">碧華印記</div>
+                        <span style="color: #aaa; font-size: 14px;">開發者：陳彥廷程式設計</span>
+                    </div>
+                    <button class="play-button" onclick="alert('正在啟動伺服器...')">▶</button>
+                </div>
+                <iframe class="game-window" src="https://bhes109111-dot.github.io/school/"></iframe>
+            </div>
+
+            <div id="clock" class="view-section">
+                <div class="game-header">
+                    <div>
+                        <div class="game-title">大耳狗工具箱 🐾</div>
+                        <span style="color: #aaa; font-size: 14px;">療癒系功能性體驗</span>
+                    </div>
+                    <button class="play-button" onclick="alert('載入工具箱組件...')">▶</button>
+                </div>
+                <iframe class="game-window" src="https://bhes109111-dot.github.io/clock/"></iframe>
+            </div>
+
+            <div id="dice" class="view-section">
+                <div class="game-header">
+                    <div>
+                        <div class="game-title">🎲 人機骰子大對決</div>
+                        <span style="color: #aaa; font-size: 14px;">試試看你今天的歐氣值</span>
+                    </div>
+                    <button class="play-button" onclick="alert('正在連接對戰配對房間...')">▶</button>
+                </div>
+                <iframe class="game-window" src="https://bhes109111-dot.github.io/dice2/"></iframe>
+            </div>
+
+            <div id="poke" class="view-section">
+                <div class="game-header">
+                    <div>
+                        <div class="game-title">🃏 寶可夢 3D 卡牌對戰</div>
+                        <span style="color: #aaa; font-size: 14px;">全國中文圖鑑庫連線中</span>
+                    </div>
+                    <button class="play-button" onclick="alert('正在同步卡牌資源...')">▶</button>
+                </div>
+                <iframe class="game-window" src="https://bhes109111-dot.github.io/poke/"></iframe>
+            </div>
+
+            <div id="test" class="view-section">
+                <div class="game-header">
+                    <div>
+                        <div class="game-title">🔍 歷史地理知識大挑戰</div>
+                        <span style="color: #aaa; font-size: 14px;">時空破解謎題關卡</span>
+                    </div>
+                    <button class="play-button" onclick="alert('進入偵探考核模式...')">▶</button>
+                </div>
+                <iframe class="game-window" src="https://bhes109111-dot.github.io/test/"></iframe>
+            </div>
+
+            <div id="test01" class="view-section">
+                <div class="game-header">
+                    <div>
+                        <div class="game-title">🧠 奇觀調查局：大腦轉彎版</div>
+                        <span style="color: #aaa; font-size: 14px;">核心機密維度修正</span>
+                    </div>
+                    <button class="play-button" onclick="alert('IQ 初始化系統加載中...')">▶</button>
+                </div>
+                <iframe class="game-window" src="https://bhes109111-dot.github.io/test01/"></iframe>
+            </div>
+
+            <div id="remove" class="view-section">
+                <div class="game-header">
+                    <div>
+                        <div class="game-title">✨ 神奇消除器</div>
+                        <span style="color: #aaa; font-size: 14px;">全新高互動性清除工具</span>
+                    </div>
+                    <button class="play-button" onclick="alert('啟動畫布與消除模組...')">▶</button>
+                </div>
+                <iframe class="game-window" src="https://bhes109111-dot.github.io/remove/"></iframe>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function switchTab(viewId) {
+            // 隱藏全部視窗
+            const views = document.querySelectorAll('.view-section');
+            views.forEach(v => v.classList.remove('active'));
+
+            // 取消側邊列所有項目的亮起狀態
+            const navs = document.querySelectorAll('.nav-item');
+            navs.forEach(n => n.classList.remove('active'));
+
+            // 秀出點選的視窗
+            document.getElementById(viewId).classList.add('active');
+
+            // 讓側邊欄對應項目亮起
+            navs.forEach(item => {
+                if (item.innerText.includes(getNavKeyword(viewId))) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        // 用來比對側邊欄文字的對照表
+        function getNavKeyword(id) {
+            const table = {
+                'home': '首頁',
+                'school': '碧華印記',
+                'clock': '大耳狗工具箱',
+                'dice': '骰子大對決',
+                'poke': '寶可夢 3D',
+                'test': '知識大挑戰',
+                'test01': '奇觀調查局',
+                'remove': '神奇消除器'
+            };
+            return table[id];
+        }
+    </script>
+</body>
+</html>
